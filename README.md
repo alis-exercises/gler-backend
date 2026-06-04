@@ -44,9 +44,9 @@ Description: Accepts a query parameter text and:
 - Endpoint: POST /forcast 
 - Controller: ForcastController.java
 - Request Body:
-  Task 2: Forecast API
 ```
     {
+        "date": <date to be used to filter data from the hourly time - accepted format should be year-month-date like YYYY-MM-DD>,
         "addTemprature": true/false,
         "addHumidity": true/false,
         "addWindSpeed": true/false
@@ -54,18 +54,26 @@ Description: Accepts a query parameter text and:
 ```
 - Behavior:
   - Calls external API: https://api.open-meteo.com/v1/forecast?latitude=52.52&longitude=13.41&current=temperature_2m,wind_speed_10m&hourly=temperature_2m,relative_humidity_2m,wind_speed_10m
-- Extracts:
+- Extracts the following values for the specified date:
   1. Maximum temperature
   2. Maximum humidity
   3. Maximum wind speed
-- Stores values in the database against the date.
+- Stores the extracted values as a single record in the database for the specified date.
+  ```
+  Ex: 
+    "date": "2026-05-04",
+    "maxTemperature": 22.7,
+    "maxHumidity": 69,
+    "maxWindSpeed": 15.4
+    ```
+- If an input parameter is set to false, the corresponding field is stored as null. For example, if addHumidity is false, maxHumidity will be stored as null.
 - Validation Rules:
-  1. All request body parameters are mandatory (true/false).
-  2. Missing parameters → 400 Bad Request.
-  3. External API unreachable → 502 Upstream API Unreachable.
-  4. Any other exception → 500 Internal Server Error.
-- Error Response Format:
-```
+  1. All request body parameters are mandatory and must be explicitly set to either true or false.
+  2. If one or more parameters are missing, the API shall return 400 Bad Request.
+  3. If the external API is unreachable, the API shall return 502 Bad Gateway.
+  4. For any unexpected error or exception, the API shall return 500 Internal Server Error.
+  ```
+  Ex:
     {
       "timestamp": "2025-09-11T01:32:01.493523327",
       "status": 502,
@@ -73,11 +81,13 @@ Description: Accepts a query parameter text and:
       "message": "Connection to the upstream is unreachable",
       "path": "/api/v1/forcast"
     }
-```
+  ```
 - Tests:
-  - Unit tests for each layer (service, repository, controller).
-  - Integration tests for end-to-end flow.
-  - Positive, negative, and edge test cases.
+  - Add unit tests for each layer (service, repository, and controller).
+  - Add integration tests to cover end-to-end flows (particularly for controller endpoints). 
+  - Use a WireMock server for integration testing. 
+  - Add test cases to cover positive, negative, and edge-case scenarios. 
+  - Test coverage should exceed 95%.
 
 
 ## 📌 Notes
@@ -85,3 +95,4 @@ Description: Accepts a query parameter text and:
 - Follow clean code practices (naming conventions, comments where necessary).
 - Ensure test coverage for both tasks.
 - Database schema will be auto-created via JPA/Hibernate.
+- **!IMPORTANT: Please do not create a pull request for this repository. Instead, create your own repository in your private GitHub account and share the repository URL with us**
